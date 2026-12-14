@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteSpace - Quản lý ghi chú sinh viên FPT Polytechnic</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Mở menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <a href="index.html" class="logo">
+        <span class="logo-icon"><i class="fa-solid fa-book-open-reader"></i></span>
+        <span class="logo-text">NoteSpace <small>FPT Poly</small></span>
+      </a>
+    </div>
+
+    <div class="topbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Tìm kiếm tiêu đề, nội dung hoặc thẻ ghi chú..."
+      />
+      <button id="clearSearchBtn" class="clear-search hidden" title="Xóa tìm kiếm">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button id="openAiBtn" class="btn btn-ai">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span>Trợ lý AI</span>
+      </button>
+      <div class="user-chip" title="Sinh viên đang đăng nhập">
+        <div class="avatar">MT</div>
+        <span id="currentUserDisplay">minhthuc123@</span>
+      </div>
+      <button id="logoutBtn" class="btn btn-outline-danger" title="Đăng xuất">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span class="hide-sm">Đăng xuất</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Bố cục chính -->
+  <div class="app-container">
+    <!-- Sidebar bên trái -->
+    <aside id="sidebar" class="sidebar">
+      <button id="newNoteBtn" class="btn btn-primary btn-block new-note-cta">
+        <i class="fa-solid fa-plus"></i> Tạo ghi chú mới
+      </button>
+
+      <nav class="nav-section">
+        <p class="nav-label">DANH MỤC GHI CHÚ</p>
+        <ul class="category-list" id="categoryList">
+          <li>
+            <button class="category-item active" data-category="Tất cả">
+              <span><i class="fa-solid fa-layer-group"></i> Tất cả ghi chú</span>
+              <span class="badge" id="countAll">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="category-item" data-category="Học tập">
+              <span><i class="fa-solid fa-graduation-cap"></i> Học tập</span>
+              <span class="badge" id="countStudy">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="category-item" data-category="Cá nhân">
+              <span><i class="fa-solid fa-user"></i> Cá nhân</span>
+              <span class="badge" id="countPersonal">0</span>
+            </button>
+          </li>
+          <li>
+            <button class="category-item" data-category="Công việc">
+              <span><i class="fa-solid fa-briefcase"></i> Công việc</span>
+              <span class="badge" id="countWork">0</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-section">
+        <p class="nav-label">THỐNG KÊ NHANH</p>
+        <div class="stats-card">
+          <div class="stat-row">
+            <span>Tổng ghi chú:</span>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="stat-row">
+            <span>Đã ghim quan trọng:</span>
+            <strong id="statPinned">0</strong>
+          </div>
+          <div class="stat-row">
+            <span>Trạng thái AI:</span>
+            <strong id="aiStatusBadge" class="status-demo">Chế độ Demo</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="resetSampleBtn" class="btn btn-ghost btn-sm" title="Khôi phục 10 ghi chú mẫu ban đầu">
+          <i class="fa-solid fa-rotate-left"></i> Khôi phục dữ liệu mẫu
+        </button>
+      </div>
+    </aside>
+
+    <!-- Lớp phủ nền khi mở sidebar trên điện thoại -->
+    <div id="sidebarOverlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Khu vực hiển thị danh sách ghi chú -->
+    <main class="main-content">
+      <div class="content-header">
+        <div>
+          <h2 id="currentCategoryTitle">Tất cả ghi chú</h2>
+          <p id="resultSubtitle" class="subtitle">Hiển thị toàn bộ ghi chú cá nhân của bạn</p>
+        </div>
+
+        <div class="toolbar-controls">
+          <select id="sortSelect" class="form-select" aria-label="Sắp xếp ghi chú">
+            <option value="updated-desc">Mới cập nhật gần đây</option>
+            <option value="created-desc">Ngày tạo mới nhất</option>
+            <option value="created-asc">Ngày tạo cũ nhất</option>
+            <option value="title-asc">Tiêu đề (A → Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lưới thẻ ghi chú -->
+      <div id="notesGrid" class="notes-grid"></div>
+
+      <!-- Trạng thái trống khi không có kết quả -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon"><i class="fa-regular fa-note-sticky"></i></div>
+        <h3>Chưa có ghi chú nào phù hợp</h3>
+        <p>Hãy thử đổi từ khóa tìm kiếm hoặc bấm "Tạo ghi chú mới" để bắt đầu ghi chép.</p>
+        <button id="emptyCreateBtn" class="btn btn-primary">
+          <i class="fa-solid fa-plus"></i> Tạo ghi chú ngay
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL THÊM / SỬA GHI CHÚ -->
+  <div id="noteModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-close-modal="noteModal"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">Tạo ghi chú mới</h3>
+        <button class="icon-btn" data-close-modal="noteModal" aria-label="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="noteForm" class="modal-body">
+        <input type="hidden" id="noteId" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="noteTitle">Tiêu đề ghi chú <span class="required">*</span></label>
+            <input
+              type="text"
+              id="noteTitle"
+              placeholder="VD: Ôn tập Lab 4 JavaScript..."
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="noteCategory">Phân loại <span class="required">*</span></label>
+            <select id="noteCategory" required>
+              <option value="Học tập">Học tập</option>
+              <option value="Cá nhân">Cá nhân</option>
+              <option value="Công việc">Công việc</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="noteContent">Nội dung chi tiết <span class="required">*</span></label>
+          <textarea
+            id="noteContent"
+            rows="7"
+            placeholder="Nhập nội dung bài học, danh sách công việc hoặc ý tưởng của bạn..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group checkbox-inline">
+          <input type="checkbox" id="notePinned" />
+          <label for="notePinned">Ghim ghi chú này lên đầu danh sách</label>
+        </div>
+
+        <div id="noteMetaInfo" class="meta-box hidden">
+          <span><i class="fa-regular fa-calendar-plus"></i> Ngày tạo: <strong id="modalCreatedAt"></strong></span>
+          <span><i class="fa-regular fa-clock"></i> Cập nhật: <strong id="modalUpdatedAt"></strong></span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="noteModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-floppy-disk"></i> Lưu ghi chú
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TRỢ LÝ AI (GEMINI API + CHẾ ĐỘ DEMO) -->
+  <div id="aiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-backdrop" data-close-modal="aiModal"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header ai-header">
+        <div class="ai-title-wrap">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <div>
+            <h3 id="aiModalTitle">Trợ lý AI NoteSpace</h3>
+            <p class="ai-sub">Tóm tắt kiến thức, đề xuất & sắp xếp công việc cho sinh viên FPoly</p>
+          </div>
+        </div>
+        <button class="icon-btn" data-close-modal="aiModal" aria-label="Đóng">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Khu vực cấu hình Gemini API Key -->
+        <div class="api-config-box">
+          <div class="api-config-top">
+            <div>
+              <strong><i class="fa-solid fa-key"></i> Kết nối Google Gemini API</strong>
+              <span id="aiModeIndicator" class="mode-pill demo">Chế độ Demo (Chưa nhập API Key)</span>
+            </div>
+            <button type="button" id="toggleApiKeyArea" class="link-btn">Cấu hình API Key</button>
+          </div>
+
+          <div id="apiKeyCollapse" class="api-key-form hidden">
+            <p class="small-note">
+              Nhập Gemini API Key (lấy miễn phí tại Google AI Studio) để dùng AI thật. Nếu để trống, hệ thống tự động chạy <strong>Chế độ Demo thông minh</strong> phân tích trực tiếp ghi chú của bạn.
+            </p>
+            <div class="api-input-row">
+              <input type="password" id="geminiApiKeyInput" placeholder="Dán Gemini API Key (AIzaSy...)" />
+              <button type="button" id="saveApiKeyBtn" class="btn btn-primary btn-sm">Lưu Key</button>
+              <button type="button" id="clearApiKeyBtn" class="btn btn-ghost btn-sm">Xóa Key</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chọn phạm vi ghi chú cho AI phân tích -->
+        <div class="form-group">
+          <label for="aiScopeSelect">Chọn dữ liệu ghi chú để AI xử lý:</label>
+          <select id="aiScopeSelect">
+            <option value="all">Tất cả ghi chú hiện có</option>
+            <option value="Học tập">Chỉ danh mục: Học tập</option>
+            <option value="Công việc">Chỉ danh mục: Công việc</option>
+            <option value="Cá nhân">Chỉ danh mục: Cá nhân</option>
+          </select>
+        </div>
+
+        <!-- 3 chức năng AI chính -->
+        <div class="ai-actions-grid">
+          <button type="button" class="ai-action-card" data-ai-action="summarize">
+            <i class="fa-solid fa-file-lines"></i>
+            <strong>Tóm tắt ghi chú</strong>
+            <span>Tổng hợp ý chính từ các ghi chú đã chọn</span>
+          </button>
+
+          <button type="button" class="ai-action-card" data-ai-action="suggest">
+            <i class="fa-solid fa-list-check"></i>
+            <strong>Đề xuất việc cần làm</strong>
+            <span>Trích xuất & gợi ý đầu việc hành động</span>
+          </button>
+
+          <button type="button" class="ai-action-card" data-ai-action="prioritize">
+            <i class="fa-solid fa-arrow-down-short-wide"></i>
+            <strong>Sắp xếp công việc</strong>
+            <span>Phân loại mức độ ưu tiên (Gấp / Quan trọng)</span>
+          </button>
+        </div>
+
+        <!-- Khung hiển thị kết quả AI -->
+        <div class="ai-output-wrapper">
+          <div class="ai-output-header">
+            <span><i class="fa-solid fa-robot"></i> Kết quả phân tích từ Trợ lý AI</span>
+            <button type="button" id="saveAiToNoteBtn" class="btn btn-outline-primary btn-sm hidden">
+              <i class="fa-solid fa-plus"></i> Lưu thành ghi chú mới
+            </button>
+          </div>
+          <div id="aiResultBox" class="ai-result-box">
+            <p class="placeholder-text">Hãy chọn một trong 3 chức năng phía trên để Trợ lý AI bắt đầu phân tích ghi chú của bạn.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo nhỏ góc màn hình -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

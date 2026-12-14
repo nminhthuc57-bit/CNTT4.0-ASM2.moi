@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập - NoteSpace FPT Polytechnic</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body class="login-page">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <!-- Phần tiêu đề & Logo -->
+      <div class="login-header">
+        <div class="brand-badge">
+          <i class="fa-solid fa-book-open-reader"></i>
+          <span>NoteSpace</span>
+        </div>
+        <h1>Chào mừng trở lại!</h1>
+        <p>Hệ thống quản lý ghi chú cá nhân dành cho sinh viên <strong>FPT Polytechnic</strong></p>
+      </div>
+
+      <!-- Form đăng nhập -->
+      <form id="loginForm" class="login-form" novalidate>
+        <div id="loginAlert" class="alert-box hidden" role="alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="loginAlertText">Tên đăng nhập hoặc mật khẩu không chính xác!</span>
+        </div>
+
+        <div class="form-group">
+          <label for="username">Tài khoản sinh viên</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-user"></i>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Nhập tài khoản (VD: minhthuc123@)"
+              autocomplete="username"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <div class="input-with-icon">
+            <i class="fa-solid fa-lock"></i>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Nhập mật khẩu"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="togglePassword" class="toggle-pw-btn" title="Hiện/Ẩn mật khẩu">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-hint">
+          <span><i class="fa-solid fa-circle-info"></i> Tài khoản mặc định: <code>minhthuc123@</code> / <code>1234</code></span>
+          <button type="button" id="quickFillBtn" class="link-btn">Điền nhanh</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Đăng nhập vào NoteSpace
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <p>© 2026 NoteSpace • Dự án học tập sinh viên FPT Polytechnic</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>
